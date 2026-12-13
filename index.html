@@ -23,16 +23,16 @@
 
     <main class="container">
       <section class="languages" id="meetings">
-        <h2 class="languages__title">Языки клуба</h2>
+        <h2 class="languages__title">Выберите язык</h2>
         <p>Найдите встречу по интересам и практикуйте язык в небольшой группе.</p>
         <div class="grid">
-          <button class="language flag flag--en" disabled>
+          <button class="language flag flag--en" aria-pressed="false">
             <span>Английский</span>
           </button>
-          <button class="language flag flag--es" disabled>
+          <button class="language flag flag--es" aria-pressed="false">
             <span>Испанский</span>
           </button>
-          <button class="language flag flag--fr" disabled>
+          <button class="language flag flag--fr" aria-pressed="false">
             <span>Французский</span>
           </button>
         </div>
@@ -40,69 +40,50 @@
 
       <section class="catalog">
         <div class="catalog__toolbar">
-          <h2>Примеры встреч</h2>
+          <div class="catalog__heading">
+            <h2 aria-live="polite">
+              <span id="catalog-title">Все встречи</span> <span id="count"></span>
+            </h2>
+            <button type="button" class="catalog__refresh" id="refresh">Обновить</button>
+          </div>
           <input
             type="search"
-            disabled
+            id="search"
             class="catalog__search"
             placeholder="Поиск по названию"
             aria-label="Поиск по названию встречи"
           />
         </div>
-        <div class="grid" data-testid="catalog">
+        <p id="catalog-status" role="status">Загрузка встреч…</p>
+        <button type="button" id="reset" class="link" hidden>Сбросить фильтры</button>
+        <p id="empty" role="status" hidden>По вашему запросу встреч нет.</p>
+        <div class="grid" id="cards" data-testid="catalog"></div>
+        <template id="card">
           <article class="card">
             <div class="card__language">
-              <span class="card__flag flag flag--en"></span>Английский
+              <span class="card__flag flag"></span><span class="card__category"></span>
             </div>
-            <h3>Знакомство в поезде</h3>
+            <h3></h3>
             <div class="card__info">
-              <span class="card__level">Уровень A1</span>
-              <span class="card__seats">Свободно мест: 5</span>
+              <span class="card__level"></span>
+              <span class="card__seats"></span>
             </div>
-            <p class="card__description">
-              Представимся попутчику, узнаем, куда он едет, и расскажем о себе.
-            </p>
-            <button type="button" class="card__button" disabled>Выбрать</button>
+            <p class="card__description"></p>
+            <button type="button" class="card__button">Выбрать</button>
           </article>
-
-          <article class="card">
-            <div class="card__language">
-              <span class="card__flag flag flag--es"></span>Испанский
-            </div>
-            <h3>На рынке в Мадриде</h3>
-            <div class="card__info">
-              <span class="card__level">Уровень A1</span>
-              <span class="card__seats">Свободно мест: 8</span>
-            </div>
-            <p class="card__description">
-              Узнаем цены на фрукты, попросим нужное количество и посчитаем сдачу.
-            </p>
-            <button type="button" class="card__button" disabled>Выбрать</button>
-          </article>
-
-          <article class="card">
-            <div class="card__language">
-              <span class="card__flag flag flag--fr"></span>Французский
-            </div>
-            <h3>На рынке в Лионе</h3>
-            <div class="card__info">
-              <span class="card__level">Уровень A1</span>
-              <span class="card__seats">Свободно мест: 6</span>
-            </div>
-            <p class="card__description">
-              Попросим продавца дать сыр на пробу и купим продукты для пикника.
-            </p>
-            <button type="button" class="card__button" disabled>Выбрать</button>
-          </article>
-        </div>
+        </template>
       </section>
 
-      <section class="booking" id="booking" aria-labelledby="booking-title">
+      <section class="booking" id="booking" tabindex="-1" aria-labelledby="booking-title">
         <div>
           <h2 id="booking-title">Бронирование</h2>
-          <p>Здесь появятся подробности выбранной встречи.</p>
+          <div id="details" aria-live="polite">
+            <p>Выберите встречу в каталоге, чтобы увидеть подробности.</p>
+          </div>
         </div>
         <form class="form" id="booking-form">
+          <input type="hidden" name="itemId" />
+          <p id="selected-meeting" hidden></p>
           <label>
             Имя
             <input name="name" autocomplete="name" minlength="2" maxlength="60" required />
