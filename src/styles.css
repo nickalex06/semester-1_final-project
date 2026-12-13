@@ -267,10 +267,6 @@ section {
   border-color: #b42332;
 }
 
-.form__hint {
-  font-size: 14px;
-}
-
 .form__actions {
   display: flex;
   flex-wrap: wrap;
@@ -405,11 +401,6 @@ section {
 
 .request__remove:hover:enabled {
   background: #f0f2f7;
-}
-
-.footer {
-  border-top: 1px solid var(--line);
-  padding: 24px 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
