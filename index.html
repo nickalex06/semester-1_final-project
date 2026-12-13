@@ -133,20 +133,46 @@
             <span class="form__error" id="comment-error" role="alert"></span>
           </label>
           <p class="form__status" role="status" id="form-status"></p>
-          <button class="form__submit" type="submit">Проверить заявку</button>
+          <button class="form__submit" type="submit">Забронировать</button>
           <div class="form__actions">
             <button type="button" class="form__save" id="save-draft">Сохранить черновик</button>
             <button type="button" class="form__clear" id="clear-form">Очистить форму</button>
           </div>
           <p class="form__status" role="status" id="draft-status"></p>
-          <p class="form__hint">Проверка заявки и сохранение черновика не бронируют места.</p>
+          <p class="form__hint">
+            Черновик не бронирует места. Все заявки видны участникам клуба. Используйте вымышленные
+            данные.
+          </p>
         </form>
       </section>
 
       <section class="bookings" id="bookings">
-        <h2>Заявки</h2>
-        <p>Заявок пока нет.</p>
-        <ul id="booking-list"></ul>
+        <div class="bookings__heading">
+          <h2>Заявки</h2>
+          <button type="button" class="bookings__refresh" id="refresh-bookings">Обновить</button>
+          <button type="button" class="bookings__clear" id="clear-cancelled" hidden>
+            Убрать отменённые
+          </button>
+        </div>
+        <p id="bookings-status" role="status">Загрузка заявок…</p>
+        <p id="cancel-status" role="status"></p>
+        <p id="history-status" role="status"></p>
+        <ul class="bookings__list" id="booking-list" data-testid="booking-list"></ul>
+        <details class="bookings__history" id="booking-history" hidden>
+          <summary>История отменённых заявок (<span id="history-count"></span>)</summary>
+          <ul class="bookings__list" id="history-list"></ul>
+        </details>
+        <template id="booking-row">
+          <li class="request">
+            <div class="request__info">
+              <h3 class="request__title"></h3>
+              <p class="request__summary"></p>
+              <p class="request__comment"></p>
+            </div>
+            <span class="request__status"></span>
+            <button type="button" class="request__cancel">Отменить</button>
+          </li>
+        </template>
       </section>
     </main>
     <footer class="footer">

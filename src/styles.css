@@ -182,25 +182,23 @@ section {
   margin-bottom: var(--gap);
 }
 
-.catalog__heading {
+.catalog__heading,
+.bookings__heading {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
   gap: 6px 16px;
 }
 
-.catalog__refresh {
+.catalog__refresh,
+.bookings__refresh {
   color: var(--blue);
   font-size: 15px;
 }
 
-.catalog__refresh:hover {
+.catalog__refresh:hover,
+.bookings__refresh:hover {
   text-decoration: underline;
-}
-
-.catalog__refresh:disabled {
-  color: var(--muted);
-  cursor: wait;
 }
 
 .form__error,
@@ -245,7 +243,7 @@ section {
 }
 
 .booking h2,
-.bookings h2 {
+.bookings__heading {
   margin-bottom: var(--gap);
 }
 
@@ -314,6 +312,99 @@ section {
 .form__submit:disabled {
   background: var(--muted);
   cursor: not-allowed;
+}
+
+.bookings__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bookings__history {
+  margin-top: var(--gap);
+}
+
+.bookings__history summary {
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.request {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.request__info {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.request__summary {
+  margin-top: 6px;
+}
+
+.request__comment:not(:empty) {
+  margin-top: 8px;
+  white-space: pre-wrap;
+  color: var(--text);
+}
+
+.request__status {
+  padding: 4px 12px;
+  border-radius: 12px;
+  color: #116047;
+  background: #e3f7ef;
+  font-weight: 600;
+}
+
+.request__status--cancelled {
+  color: var(--muted);
+  background: #f0f2f7;
+}
+
+.bookings__clear {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.bookings__clear:hover {
+  text-decoration: underline;
+}
+
+.request__cancel,
+.request__remove {
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: #b42332;
+}
+
+.request__remove {
+  color: var(--muted);
+}
+
+.catalog__refresh:disabled,
+.bookings__refresh:disabled,
+.bookings__clear:disabled,
+.form__save:disabled,
+.form__clear:disabled,
+.request__cancel:disabled,
+.request__remove:disabled {
+  color: var(--muted);
+  cursor: wait;
+}
+
+.request__cancel:hover:enabled {
+  background: #fff1f2;
+}
+
+.request__remove:hover:enabled {
+  background: #f0f2f7;
 }
 
 .footer {
@@ -415,5 +506,14 @@ section {
 
   .catalog__search {
     width: 100%;
+  }
+
+  .request {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .request__info {
+    flex-basis: 100%;
   }
 }

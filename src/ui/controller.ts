@@ -1,8 +1,16 @@
-import { getItems } from '../api/client'
+import { ApiError, cancelBooking, createBooking, getBookings, getItems } from '../api/client'
 import { ItemCard } from '../components/item-card'
-import type { ItemWithRemaining } from '../models/types'
+import type { Booking, BookingInput, ItemWithRemaining } from '../models/types'
 import { loadFilters, saveFilters } from '../storage/filters'
-import { initBookingForm, onFormChange } from './booking-form'
+import {
+  formStatus,
+  initBookingForm,
+  onFormChange,
+  resetForm,
+  setSubmitting,
+  submit,
+} from './booking-form'
+import { showBookings } from './booking-list'
 
 const languages = document.querySelectorAll<HTMLButtonElement>('.language')
 const search = document.querySelector<HTMLInputElement>('#search')!
@@ -18,9 +26,15 @@ const booking = document.querySelector<HTMLElement>('#booking')!
 const details = document.querySelector<HTMLElement>('#details')!
 const itemId = document.querySelector<HTMLInputElement>('[name="itemId"]')!
 const selectedMeeting = document.querySelector<HTMLElement>('#selected-meeting')!
+const refreshBookings = document.querySelector<HTMLButtonElement>('#refresh-bookings')!
+const bookingsStatus = document.querySelector<HTMLElement>('#bookings-status')!
+const cancelStatus = document.querySelector<HTMLElement>('#cancel-status')!
+const list = document.querySelector<HTMLElement>('#booking-list')!
 
 let meetings: ItemWithRemaining[] | null = null
+let bookings: Booking[] = []
 let language = ''
+let busy = false
 
 function showMeetings() {
   const query = search.value.trim().toLowerCase()
@@ -95,29 +109,116 @@ function restoreFilters() {
   }
 }
 
-async function loadMeetings() {
-  refresh.disabled = true
+function setBusy(value: boolean) {
+  busy = value
+  submit.disabled = value
+  refresh.disabled = value
+  for (const button of document.querySelectorAll<HTMLButtonElement>('#bookings button')) {
+    button.disabled = value
+  }
+}
+
+async function loadData() {
+  setBusy(true)
   cards.setAttribute('aria-busy', 'true')
+  list.setAttribute('aria-busy', 'true')
   status.textContent = 'Загрузка встреч…'
-  try {
-    const items = await getItems()
-    meetings = items.sort((a, b) => a.feature.localeCompare(b.feature))
+  bookingsStatus.textContent = 'Загрузка заявок…'
+  const [catalog, history] = await Promise.allSettled([getItems(), getBookings()])
+
+  if (catalog.status === 'fulfilled') {
+    meetings = catalog.value.sort((a, b) => a.feature.localeCompare(b.feature))
     status.textContent = meetings.length ? '' : 'В каталоге пока нет встреч.'
     refresh.textContent = 'Обновить'
     showMeetings()
     if (itemId.value) selectMeeting(itemId.value)
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : 'Не удалось загрузить встречи.'
+  } else {
+    const reason =
+      catalog.reason instanceof Error ? catalog.reason.message : 'Не удалось загрузить встречи.'
     status.textContent = meetings?.length ? reason + ' Показаны предыдущие данные.' : reason
     refresh.textContent = 'Повторить'
+  }
+
+  if (history.status === 'fulfilled') {
+    bookings = history.value
+    bookingsStatus.textContent = bookings.length ? '' : 'Заявок пока нет.'
+  } else {
+    const reason =
+      history.reason instanceof Error ? history.reason.message : 'Не удалось загрузить заявки.'
+    bookingsStatus.textContent = bookings.length ? reason + ' Список может быть неполным.' : reason
+  }
+  showBookings(bookings, meetings ?? [], cancel)
+  const updated = catalog.status === 'fulfilled' && history.status === 'fulfilled'
+  refreshBookings.textContent = updated ? 'Обновить' : 'Повторить'
+  cards.setAttribute('aria-busy', 'false')
+  list.setAttribute('aria-busy', 'false')
+  setBusy(false)
+  return updated
+}
+
+function failureMessage(error: unknown) {
+  if (error instanceof ApiError && error.status) return error.message
+  const reason = error instanceof ApiError ? error.message : 'Не удалось подтвердить результат.'
+  return reason + ' Перед повтором обновите список заявок.'
+}
+
+async function refreshData() {
+  if (await loadData()) {
+    formStatus.textContent = ''
+    cancelStatus.textContent = ''
+  }
+}
+
+async function submitBooking(input: BookingInput) {
+  if (busy) return
+  setBusy(true)
+  setSubmitting(true)
+  cards.inert = true
+  formStatus.textContent = 'Отправка заявки…'
+  cancelStatus.textContent = ''
+  try {
+    const created = await createBooking(input)
+    bookings.unshift(created)
+  } catch (error) {
+    formStatus.textContent = failureMessage(error)
+    setBusy(false)
+    return
   } finally {
-    refresh.disabled = false
-    cards.setAttribute('aria-busy', 'false')
+    setSubmitting(false)
+    cards.inert = false
+  }
+
+  resetForm()
+  formStatus.textContent = 'Заявка сохранена.'
+  if (!(await loadData())) {
+    formStatus.textContent =
+      'Заявка сохранена, но не все данные обновились. Обновите список заявок.'
+  }
+}
+
+async function cancel(id: string) {
+  if (busy) return
+  setBusy(true)
+  formStatus.textContent = ''
+  cancelStatus.textContent = 'Отмена заявки…'
+  try {
+    const cancelled = await cancelBooking(id)
+    bookings = bookings.map((entry) => (entry.id === id ? cancelled : entry))
+  } catch (error) {
+    cancelStatus.textContent = failureMessage(error)
+    setBusy(false)
+    return
+  }
+
+  cancelStatus.textContent = 'Заявка отменена.'
+  if (!(await loadData())) {
+    cancelStatus.textContent =
+      'Заявка отменена, но не все данные обновились. Обновите список заявок.'
   }
 }
 
 export function initCatalog() {
-  initBookingForm(() => selectMeeting(''))
+  initBookingForm(() => selectMeeting(''), submitBooking)
   restoreFilters()
 
   for (const button of languages) {
@@ -144,6 +245,7 @@ export function initCatalog() {
       booking.focus()
     }
   })
-  refresh.addEventListener('click', loadMeetings)
-  void loadMeetings()
+  refresh.addEventListener('click', refreshData)
+  refreshBookings.addEventListener('click', refreshData)
+  void loadData()
 }
