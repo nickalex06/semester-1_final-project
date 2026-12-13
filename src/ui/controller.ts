@@ -1,6 +1,8 @@
 import { getItems } from '../api/client'
 import { ItemCard } from '../components/item-card'
 import type { ItemWithRemaining } from '../models/types'
+import { loadFilters, saveFilters } from '../storage/filters'
+import { initBookingForm, onFormChange } from './booking-form'
 
 const languages = document.querySelectorAll<HTMLButtonElement>('.language')
 const search = document.querySelector<HTMLInputElement>('#search')!
@@ -9,6 +11,7 @@ const refresh = document.querySelector<HTMLButtonElement>('#refresh')!
 const title = document.querySelector('#catalog-title')!
 const count = document.querySelector('#count')!
 const status = document.querySelector('#catalog-status')!
+const filterStatus = document.querySelector('#filter-status')!
 const empty = document.querySelector<HTMLElement>('#empty')!
 const cards = document.querySelector<HTMLElement>('#cards')!
 const booking = document.querySelector<HTMLElement>('#booking')!
@@ -43,6 +46,7 @@ function showMeetings() {
 
 function selectMeeting(id: string) {
   const meeting = meetings?.find((item) => item.id === id)
+  if (itemId.value !== meeting?.id) onFormChange()
   itemId.value = meeting?.id ?? ''
   selectedMeeting.hidden = !meeting
   selectedMeeting.textContent = meeting ? 'Встреча: ' + meeting.title : ''
@@ -71,6 +75,26 @@ function selectLanguage(value: string) {
   showMeetings()
 }
 
+function rememberFilters() {
+  try {
+    saveFilters(search.value, language)
+    filterStatus.textContent = ''
+  } catch {
+    filterStatus.textContent = 'Не удалось сохранить фильтры для этой вкладки.'
+  }
+}
+
+function restoreFilters() {
+  try {
+    const filters = loadFilters()
+    if (!filters) return
+    search.value = filters.search
+    selectLanguage(filters.language)
+  } catch {
+    filterStatus.textContent = 'Не удалось восстановить фильтры. Выберите их заново.'
+  }
+}
+
 async function loadMeetings() {
   refresh.disabled = true
   cards.setAttribute('aria-busy', 'true')
@@ -93,17 +117,25 @@ async function loadMeetings() {
 }
 
 export function initCatalog() {
+  initBookingForm(() => selectMeeting(''))
+  restoreFilters()
+
   for (const button of languages) {
     button.addEventListener('click', () => {
       const value = button.textContent.trim()
       selectLanguage(value === language ? '' : value)
+      rememberFilters()
     })
   }
 
-  search.addEventListener('input', showMeetings)
+  search.addEventListener('input', () => {
+    showMeetings()
+    rememberFilters()
+  })
   reset.addEventListener('click', () => {
     search.value = ''
     selectLanguage('')
+    rememberFilters()
     search.focus()
   })
   cards.addEventListener('item-select', (event) => {
