@@ -1,0 +1,279 @@
+S15. Сборка с ошибкой типа
+> drip-semester-starter@0.1.1 build
+> npm run typecheck && vite build
+
+> drip-semester-starter@0.1.1 typecheck
+> tsc --noEmit
+
+src/main.ts(5,14): error TS2322: Type 'string' is not assignable to type 'number'.
+
+P30. Изменён расчёт остатка
+> drip-semester-starter@0.1.1 check
+> npm run typecheck && npm run lint && npm run format:check && npm test && vite build
+
+> drip-semester-starter@0.1.1 typecheck
+> tsc --noEmit
+
+> drip-semester-starter@0.1.1 lint
+> npm run lint:js && npm run lint:css
+
+> drip-semester-starter@0.1.1 lint:js
+> eslint . --max-warnings=0
+
+> drip-semester-starter@0.1.1 lint:css
+> stylelint "**/*.css" --max-warnings=0
+
+> drip-semester-starter@0.1.1 format:check
+> prettier --check "**/*.{js,mjs,cjs,ts,css,html,json,yml,yaml}"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> drip-semester-starter@0.1.1 test
+> vitest run
+
+ RUN  v5.1.0 ./.cache/r9-2cfb36
+
+ ❯ tests/availability.test.ts (11 tests | 1 failed) 14ms
+   ❯ U1. Расчёт свободных мест (4)
+     × не учитывает отменённую заявку на ту же встречу 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/availability.test.ts > U1. Расчёт свободных мест > не учитывает отменённую заявку на ту же встречу
+AssertionError: expected +0 to be 3
+
+- Expected
++ Received
+
+- 3
++ 0
+
+ ❯ tests/availability.test.ts:33:48
+     31|     ] as const
+     32|
+     33|     expect(calculateRemaining(item, bookings)).toBe(3)
+       |                                                ^
+     34|   })
+     35| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 42 passed (43)
+   Start at  07:24:15
+   Duration  474ms (transform 49%, tests 22%, import 21%, worker 7%)
+
+P30. Правило восстановлено
+> drip-semester-starter@0.1.1 check
+> npm run typecheck && npm run lint && npm run format:check && npm test && vite build
+
+> drip-semester-starter@0.1.1 typecheck
+> tsc --noEmit
+
+> drip-semester-starter@0.1.1 lint
+> npm run lint:js && npm run lint:css
+
+> drip-semester-starter@0.1.1 lint:js
+> eslint . --max-warnings=0
+
+> drip-semester-starter@0.1.1 lint:css
+> stylelint "**/*.css" --max-warnings=0
+
+> drip-semester-starter@0.1.1 format:check
+> prettier --check "**/*.{js,mjs,cjs,ts,css,html,json,yml,yaml}"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> drip-semester-starter@0.1.1 test
+> vitest run
+
+ RUN  v5.1.0 ./.cache/r9-2cfb36
+
+ Test Files  3 passed (3)
+      Tests  43 passed (43)
+   Start at  07:24:30
+   Duration  410ms (transform 33%, tests 29%, import 28%, worker 10%)
+
+vite v8.3.1 building client environment for production...
+transforming...
+✓ 17 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/club-CAG1yj9y.svg    0.38 kB │ gzip: 0.24 kB
+dist/index.html                  8.25 kB │ gzip: 2.50 kB
+dist/assets/index-Dwof3zEb.css   7.30 kB │ gzip: 2.36 kB
+dist/assets/index-gfwvCDoj.js   19.70 kB │ gzip: 6.91 kB
+
+✓ built in 238ms
+
+P32. Неиспользуемая переменная
+> drip-semester-starter@0.1.1 lint:js
+> eslint . --max-warnings=0
+
+.\.cache\r9-2cfb36\src\main.ts
+  5:7  error  'unusedVariable' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (1 error, 0 warnings)
+
+P32. Опечатка в свойстве
+> drip-semester-starter@0.1.1 lint:css
+> stylelint "**/*.css" --max-warnings=0
+
+src/styles.css
+  520:10  ×  Unknown property "coloor"  property-no-unknown
+
+× 1 problem (1 error, 0 warnings)
+
+P32. Нарушение формата
+> drip-semester-starter@0.1.1 format:check
+> prettier --check "**/*.{js,mjs,cjs,ts,css,html,json,yml,yaml}"
+
+Checking formatting...
+[warn] src/main.ts
+[warn] src/styles.css
+[warn] Code style issues found in 2 files. Run Prettier with --write to fix.
+
+P32. Проверка копии после восстановления
+> drip-semester-starter@0.1.1 check
+> npm run typecheck && npm run lint && npm run format:check && npm test && vite build
+
+> drip-semester-starter@0.1.1 typecheck
+> tsc --noEmit
+
+> drip-semester-starter@0.1.1 lint
+> npm run lint:js && npm run lint:css
+
+> drip-semester-starter@0.1.1 lint:js
+> eslint . --max-warnings=0
+
+> drip-semester-starter@0.1.1 lint:css
+> stylelint "**/*.css" --max-warnings=0
+
+> drip-semester-starter@0.1.1 format:check
+> prettier --check "**/*.{js,mjs,cjs,ts,css,html,json,yml,yaml}"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> drip-semester-starter@0.1.1 test
+> vitest run
+
+ RUN  v5.1.0 ./.cache/r9-2cfb36
+
+ Test Files  3 passed (3)
+      Tests  43 passed (43)
+   Start at  15:49:53
+   Duration  561ms (import 35%, tests 27%, transform 27%, worker 11%)
+
+vite v8.3.1 building client environment for production...
+transforming...
+✓ 17 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/club-CAG1yj9y.svg    0.38 kB │ gzip: 0.24 kB
+dist/index.html                  8.25 kB │ gzip: 2.50 kB
+dist/assets/index-Dwof3zEb.css   7.30 kB │ gzip: 2.36 kB
+dist/assets/index-gfwvCDoj.js   19.70 kB │ gzip: 6.91 kB
+
+✓ built in 285ms
+
+P32. Итоговая проверка проекта
+> drip-semester-starter@0.1.1 check
+> npm run typecheck && npm run lint && npm run format:check && npm test && vite build
+
+> drip-semester-starter@0.1.1 typecheck
+> tsc --noEmit
+
+> drip-semester-starter@0.1.1 lint
+> npm run lint:js && npm run lint:css
+
+> drip-semester-starter@0.1.1 lint:js
+> eslint . --max-warnings=0
+
+> drip-semester-starter@0.1.1 lint:css
+> stylelint "**/*.css" --max-warnings=0
+
+> drip-semester-starter@0.1.1 format:check
+> prettier --check "**/*.{js,mjs,cjs,ts,css,html,json,yml,yaml}"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> drip-semester-starter@0.1.1 test
+> vitest run
+
+ RUN  v5.1.0 .
+
+ Test Files  3 passed (3)
+      Tests  43 passed (43)
+   Start at  15:46:07
+   Duration  613ms (import 40%, tests 26%, transform 23%, worker 11%)
+
+vite v8.3.1 building client environment for production...
+transforming...
+✓ 17 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/club-CAG1yj9y.svg    0.38 kB │ gzip: 0.24 kB
+dist/index.html                  8.25 kB │ gzip: 2.50 kB
+dist/assets/index-Dwof3zEb.css   7.30 kB │ gzip: 2.36 kB
+dist/assets/index-gfwvCDoj.js   19.70 kB │ gzip: 6.91 kB
+
+✓ built in 343ms
+
+U1, U2, U3, U4. Отдельный запуск с названиями тестов
+> drip-semester-starter@0.1.1 test
+> vitest run --reporter=verbose
+
+ RUN  v5.1.0 .
+
+ ✓ tests/availability.test.ts > U1. Расчёт свободных мест > без заявок свободны все места 2ms
+ ✓ tests/availability.test.ts > U1. Расчёт свободных мест > учитывает количество мест в каждой активной заявке и сохраняет исходные данные 1ms
+ ✓ tests/availability.test.ts > U1. Расчёт свободных мест > не учитывает заявки на другую встречу 0ms
+ ✓ tests/availability.test.ts > U1. Расчёт свободных мест > не учитывает отменённую заявку на ту же встречу 0ms
+ ✓ tests/availability.test.ts > U2. Допустимое количество мест > разрешает граничное количество 1 0ms
+ ✓ tests/availability.test.ts > U2. Допустимое количество мест > разрешает граничное количество 5 0ms
+ ✓ tests/availability.test.ts > U2. Допустимое количество мест > отклоняет 0 даже при достаточном остатке 0ms
+ ✓ tests/availability.test.ts > U2. Допустимое количество мест > отклоняет 2.5 даже при достаточном остатке 0ms
+ ✓ tests/availability.test.ts > U2. Допустимое количество мест > отклоняет 6 даже при достаточном остатке 0ms
+ ✓ tests/availability.test.ts > U2. Допустимое количество мест > разрешает занять часть мест или весь остаток 0ms
+ ✓ tests/availability.test.ts > U2. Допустимое количество мест > отклоняет превышение остатка и бронирование без свободных мест 0ms
+ ✓ tests/validation.test.ts > U3. Данные формы > преобразует количество с пробелами в число только при чтении формы 29ms
+ ✓ tests/validation.test.ts > U3. Данные формы > отклоняет ввод «» в поле количества 0ms
+ ✓ tests/validation.test.ts > U3. Данные формы > отклоняет ввод «   » в поле количества 0ms
+ ✓ tests/validation.test.ts > U3. Данные формы > отклоняет ввод «2.5» в поле количества 0ms
+ ✓ tests/validation.test.ts > U3. Данные формы > отклоняет ввод «2e0» в поле количества 0ms
+ ✓ tests/validation.test.ts > U3. Данные формы > отклоняет ввод «0x2» в поле количества 0ms
+ ✓ tests/validation.test.ts > U3. Данные заявки > убирает пробелы по краям имени и почты, сохраняя комментарий без изменений 0ms
+ ✓ tests/validation.test.ts > U3. Данные заявки > принимает значения максимальной длины 0ms
+ ✓ tests/validation.test.ts > U3. Данные заявки > указывает ошибку в поле itemId (случай 0) 0ms
+ ✓ tests/validation.test.ts > U3. Данные заявки > указывает ошибку в поле itemId (случай 1) 0ms
+ ✓ tests/validation.test.ts > U3. Данные заявки > указывает ошибку в поле name (случай 2) 0ms
+ ✓ tests/validation.test.ts > U3. Данные заявки > указывает ошибку в поле name (случай 3) 0ms
+ ✓ tests/validation.test.ts > U3. Данные заявки > указывает ошибку в поле name (случай 4) 0ms
+ ✓ tests/validation.test.ts > U3. Данные заявки > указывает ошибку в поле email (случай 5) 0ms
+ ✓ tests/validation.test.ts > U3. Данные заявки > указывает ошибку в поле email (случай 6) 0ms
+ ✓ tests/validation.test.ts > U3. Данные заявки > указывает ошибку в поле email (случай 7) 0ms
+ ✓ tests/validation.test.ts > U3. Данные заявки > указывает ошибку в поле quantity (случай 8) 0ms
+ ✓ tests/validation.test.ts > U3. Данные заявки > указывает ошибку в поле comment (случай 9) 0ms
+ ✓ tests/validation.test.ts > U3. Данные заявки > указывает ошибку в поле comment (случай 10) 0ms
+ ✓ tests/validation.test.ts > U3. Данные заявки > отклоняет неверный формат заявки и дополнительные поля 0ms
+ ✓ tests/validation.test.ts > U3. Данные заявки > при отмене допускает только поле status со значением cancelled 0ms
+ ✓ tests/client.test.ts > U4. Успешные ответы API > получает каталог и подробности встречи 36ms
+ ✓ tests/client.test.ts > U4. Успешные ответы API > принимает пустой список и список с заявкой 1ms
+ ✓ tests/client.test.ts > U4. Успешные ответы API > отправляет данные заявки и получает запись с полями сервера 1ms
+ ✓ tests/client.test.ts > U4. Успешные ответы API > при отмене отправляет только новый статус 2ms
+ ✓ tests/client.test.ts > U4. Ошибки API > сохраняет код HTTP и причину отказа сервера 3ms
+ ✓ tests/client.test.ts > U4. Ошибки API > не принимает корректный каталог при ошибочном статусе HTTP 1ms
+ ✓ tests/client.test.ts > U4. Ошибки API > отличает сбой сети от HTTP-ошибки и не повторяет отправку 1ms
+ ✓ tests/client.test.ts > U4. Ошибки API > отклоняет ответ с повреждённым JSON 1ms
+ ✓ tests/client.test.ts > U4. Ошибки API > отклоняет каталог с недопустимым остатком 1ms
+ ✓ tests/client.test.ts > U4. Ошибки API > отклоняет заявку с неверным типом количества 1ms
+ ✓ tests/client.test.ts > U4. Ошибки API > не подтверждает отмену, если заявка осталась активной 0ms
+
+ Test Files  3 passed (3)
+      Tests  43 passed (43)
+   Start at  15:49:10
+   Duration  384ms (tests 36%, import 33%, transform 20%, worker 11%)

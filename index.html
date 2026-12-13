@@ -3,13 +3,173 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Старт семестрового проекта</title>
+    <link rel="icon" href="/src/images/club.svg" />
+    <title>Разговорный языковой клуб</title>
   </head>
   <body>
-    <main>
-      <h1>Стартовый проект</h1>
-      <p id="startup-status">Модуль TypeScript ещё не подключён.</p>
-      <p>Задание и требования находятся в README.md.</p>
+    <header class="header">
+      <div class="container header__inner">
+        <h1 class="header__title">
+          <img src="/src/images/club.svg" width="44" height="40" alt="" />
+          Разговорный языковой клуб
+        </h1>
+        <nav class="header__nav" aria-label="Разделы страницы">
+          <a href="#meetings">Встречи</a>
+          <a href="#booking">Бронирование</a>
+          <a href="#bookings">Заявки</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="languages" id="meetings">
+        <h2 class="languages__title">Выберите язык</h2>
+        <p>Найдите встречу по интересам и практикуйте язык в небольшой группе.</p>
+        <div class="grid">
+          <button class="language flag flag--en" aria-pressed="false">
+            <span>Английский</span>
+          </button>
+          <button class="language flag flag--es" aria-pressed="false">
+            <span>Испанский</span>
+          </button>
+          <button class="language flag flag--fr" aria-pressed="false">
+            <span>Французский</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="catalog">
+        <div class="catalog__toolbar">
+          <div class="catalog__heading">
+            <h2 aria-live="polite">
+              <span id="catalog-title">Все встречи</span> <span id="count"></span>
+            </h2>
+            <button type="button" class="catalog__refresh" id="refresh">Обновить</button>
+          </div>
+          <input
+            type="search"
+            id="search"
+            class="catalog__search"
+            placeholder="Поиск по названию"
+            aria-label="Поиск по названию встречи"
+          />
+        </div>
+        <p id="catalog-status" role="status">Загрузка встреч…</p>
+        <p id="filter-status" role="status"></p>
+        <button type="button" id="reset" class="link" hidden>Сбросить фильтры</button>
+        <p id="empty" role="status" hidden>По вашему запросу встреч нет.</p>
+        <div class="grid" id="cards" data-testid="catalog"></div>
+        <template id="card">
+          <article class="card">
+            <div class="card__language">
+              <span class="card__flag flag"></span><span class="card__category"></span>
+            </div>
+            <h3></h3>
+            <div class="card__info">
+              <span class="card__level"></span>
+              <span class="card__seats"></span>
+            </div>
+            <p class="card__description"></p>
+            <button type="button" class="card__button">Выбрать</button>
+          </article>
+        </template>
+      </section>
+
+      <section class="booking" id="booking" tabindex="-1" aria-labelledby="booking-title">
+        <div>
+          <h2 id="booking-title">Бронирование</h2>
+          <div id="details" aria-live="polite">
+            <p>Выберите встречу в каталоге, чтобы увидеть подробности.</p>
+          </div>
+        </div>
+        <form class="form" id="booking-form" novalidate>
+          <input type="hidden" name="itemId" />
+          <p id="selected-meeting" hidden></p>
+          <p class="form__error" id="itemId-error" role="alert" tabindex="-1"></p>
+          <label>
+            Имя
+            <input
+              name="name"
+              autocomplete="name"
+              minlength="2"
+              maxlength="60"
+              aria-describedby="name-error"
+              required
+            />
+            <span class="form__error" id="name-error" role="alert"></span>
+          </label>
+          <label>
+            Электронная почта
+            <input
+              type="email"
+              name="email"
+              autocomplete="email"
+              maxlength="120"
+              aria-describedby="email-error"
+              required
+            />
+            <span class="form__error" id="email-error" role="alert"></span>
+          </label>
+          <label>
+            Количество мест (от 1 до 5)
+            <input
+              type="text"
+              inputmode="numeric"
+              name="quantity"
+              value="1"
+              aria-describedby="quantity-error"
+              required
+            />
+            <span class="form__error" id="quantity-error" role="alert"></span>
+          </label>
+          <label>
+            Комментарий (необязательно)
+            <textarea
+              name="comment"
+              rows="3"
+              maxlength="200"
+              aria-describedby="comment-error"
+            ></textarea>
+            <span class="form__error" id="comment-error" role="alert"></span>
+          </label>
+          <p class="form__status" role="status" id="form-status"></p>
+          <button class="form__submit" type="submit">Забронировать</button>
+          <div class="form__actions">
+            <button type="button" class="form__save" id="save-draft">Сохранить черновик</button>
+            <button type="button" class="form__clear" id="clear-form">Очистить форму</button>
+          </div>
+          <p class="form__status" role="status" id="draft-status"></p>
+        </form>
+      </section>
+
+      <section class="bookings" id="bookings">
+        <div class="bookings__heading">
+          <h2>Заявки</h2>
+          <button type="button" class="bookings__refresh" id="refresh-bookings">Обновить</button>
+          <button type="button" class="bookings__clear" id="clear-cancelled" hidden>
+            Убрать отменённые
+          </button>
+        </div>
+        <p id="bookings-status" role="status">Загрузка заявок…</p>
+        <p id="cancel-status" role="status"></p>
+        <p id="history-status" role="status"></p>
+        <ul class="bookings__list" id="booking-list" data-testid="booking-list"></ul>
+        <details class="bookings__history" id="booking-history" hidden>
+          <summary>История отменённых заявок (<span id="history-count"></span>)</summary>
+          <ul class="bookings__list" id="history-list"></ul>
+        </details>
+        <template id="booking-row">
+          <li class="request">
+            <div class="request__info">
+              <h3 class="request__title"></h3>
+              <p class="request__summary"></p>
+              <p class="request__comment"></p>
+            </div>
+            <span class="request__status"></span>
+            <button type="button" class="request__cancel">Отменить</button>
+          </li>
+        </template>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
