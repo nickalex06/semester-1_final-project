@@ -1,29 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { categories } from '../src/models/types.ts'
-import { validateBooking } from '../src/domain/validation.ts'
+import { isBooking, isItem } from '../src/domain/validation.ts'
 
 const seedFile = join(import.meta.dirname, '../data/seed.json')
 const dataDir = process.env.DATA_DIR || join(import.meta.dirname, '../.runtime')
 const dataFile = join(dataDir, 'data.json')
-
-function isValidItem(item) {
-  return (
-    typeof item.id === 'string' &&
-    item.id.trim() !== '' &&
-    typeof item.title === 'string' &&
-    item.title.trim().length >= 3 &&
-    item.title.trim().length <= 80 &&
-    categories.includes(item.category) &&
-    typeof item.description === 'string' &&
-    item.description.length >= 40 &&
-    item.description.length <= 400 &&
-    ['A1', 'A2', 'B1', 'B2'].includes(item.feature) &&
-    Number.isInteger(item.capacity) &&
-    item.capacity >= 3 &&
-    item.capacity <= 20
-  )
-}
 
 function readFile(path) {
   const data = JSON.parse(readFileSync(path, 'utf8'))
@@ -33,7 +14,7 @@ function readFile(path) {
 
   const itemIds = new Set()
   for (const item of data.items) {
-    if (!isValidItem(item) || itemIds.has(item.id)) {
+    if (!isItem(item) || itemIds.has(item.id)) {
       throw new Error('В каталоге найдена некорректная встреча.')
     }
     itemIds.add(item.id)
@@ -41,20 +22,10 @@ function readFile(path) {
 
   const bookingIds = new Set()
   for (const booking of data.bookings) {
-    const { id, status, createdAt, ...input } = booking
-    if (
-      typeof id !== 'string' ||
-      !id.trim() ||
-      bookingIds.has(id) ||
-      !['active', 'cancelled'].includes(status) ||
-      typeof createdAt !== 'string' ||
-      Number.isNaN(Date.parse(createdAt)) ||
-      !itemIds.has(input.itemId) ||
-      !validateBooking(input).ok
-    ) {
+    if (!isBooking(booking) || bookingIds.has(booking.id) || !itemIds.has(booking.itemId)) {
       throw new Error('В файле найдена некорректная заявка.')
     }
-    bookingIds.add(id)
+    bookingIds.add(booking.id)
   }
 
   return data
