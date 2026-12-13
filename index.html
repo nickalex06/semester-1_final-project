@@ -3,14 +3,138 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Старт семестрового проекта</title>
+    <link rel="icon" href="/src/images/club.svg" />
+    <title>Разговорный языковой клуб</title>
   </head>
   <body>
-    <main>
-      <h1>Стартовый проект</h1>
-      <p id="startup-status">Модуль TypeScript ещё не подключён.</p>
-      <p>Задание и требования находятся в README.md.</p>
+    <header class="header">
+      <div class="container header__inner">
+        <h1 class="header__title">
+          <img src="/src/images/club.svg" width="44" height="40" alt="" />
+          Разговорный языковой клуб
+        </h1>
+        <nav class="header__nav" aria-label="Разделы страницы">
+          <a href="#meetings">Встречи</a>
+          <a href="#booking">Бронирование</a>
+          <a href="#bookings">Заявки</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="languages" id="meetings">
+        <h2 class="languages__title">Языки клуба</h2>
+        <p>Найдите встречу по интересам и практикуйте язык в небольшой группе.</p>
+        <div class="grid">
+          <button class="language flag flag--en" disabled>
+            <span>Английский</span>
+          </button>
+          <button class="language flag flag--es" disabled>
+            <span>Испанский</span>
+          </button>
+          <button class="language flag flag--fr" disabled>
+            <span>Французский</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="catalog">
+        <div class="catalog__toolbar">
+          <h2>Примеры встреч</h2>
+          <input
+            type="search"
+            disabled
+            class="catalog__search"
+            placeholder="Поиск по названию"
+            aria-label="Поиск по названию встречи"
+          />
+        </div>
+        <div class="grid" data-testid="catalog">
+          <article class="card">
+            <div class="card__language">
+              <span class="card__flag flag flag--en"></span>Английский
+            </div>
+            <h3>Знакомство в поезде</h3>
+            <div class="card__info">
+              <span class="card__level">Уровень A1</span>
+              <span class="card__seats">Свободно мест: 5</span>
+            </div>
+            <p class="card__description">
+              Представимся попутчику, узнаем, куда он едет, и расскажем о себе.
+            </p>
+            <button type="button" class="card__button" disabled>Выбрать</button>
+          </article>
+
+          <article class="card">
+            <div class="card__language">
+              <span class="card__flag flag flag--es"></span>Испанский
+            </div>
+            <h3>На рынке в Мадриде</h3>
+            <div class="card__info">
+              <span class="card__level">Уровень A1</span>
+              <span class="card__seats">Свободно мест: 8</span>
+            </div>
+            <p class="card__description">
+              Узнаем цены на фрукты, попросим нужное количество и посчитаем сдачу.
+            </p>
+            <button type="button" class="card__button" disabled>Выбрать</button>
+          </article>
+
+          <article class="card">
+            <div class="card__language">
+              <span class="card__flag flag flag--fr"></span>Французский
+            </div>
+            <h3>На рынке в Лионе</h3>
+            <div class="card__info">
+              <span class="card__level">Уровень A1</span>
+              <span class="card__seats">Свободно мест: 6</span>
+            </div>
+            <p class="card__description">
+              Попросим продавца дать сыр на пробу и купим продукты для пикника.
+            </p>
+            <button type="button" class="card__button" disabled>Выбрать</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="booking" id="booking" aria-labelledby="booking-title">
+        <div>
+          <h2 id="booking-title">Бронирование</h2>
+          <p>Здесь появятся подробности выбранной встречи.</p>
+        </div>
+        <form class="form" id="booking-form">
+          <label>
+            Имя
+            <input name="name" autocomplete="name" minlength="2" maxlength="60" required />
+          </label>
+          <label>
+            Электронная почта
+            <input type="email" name="email" autocomplete="email" maxlength="120" required />
+          </label>
+          <label>
+            Количество мест
+            <input type="number" name="quantity" min="1" max="5" value="1" required />
+          </label>
+          <label>
+            Комментарий (необязательно)
+            <textarea name="comment" rows="3" maxlength="200"></textarea>
+          </label>
+          <p role="status" id="form-status">
+            В демонстрационном режиме отправка заявок недоступна.
+          </p>
+          <button class="form__submit" type="submit" disabled>Забронировать</button>
+        </form>
+      </section>
+
+      <section class="bookings" id="bookings">
+        <h2>Заявки</h2>
+        <p>Заявок пока нет.</p>
+        <ul id="booking-list"></ul>
+      </section>
     </main>
+    <footer class="footer">
+      <p class="container">Учебный проект. Все данные вымышлены.</p>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
