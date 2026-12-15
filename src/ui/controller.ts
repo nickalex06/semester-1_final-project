@@ -244,7 +244,7 @@ export function initCatalog() {
     rememberFilters()
     search.focus()
   })
-  cards.addEventListener('item-select', (event) => {
+  cards.addEventListener('defense-select', (event) => {
     if (event instanceof CustomEvent && typeof event.detail?.id === 'string') {
       selectMeeting(event.detail.id)
       booking.focus()
