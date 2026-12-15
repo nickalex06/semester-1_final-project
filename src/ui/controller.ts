@@ -43,8 +43,13 @@ function showMeetings() {
   if (!meetings) return
 
   const results = meetings.filter((item) => {
-    return (!language || item.category === language) && item.title.toLowerCase().includes(query)
-  })
+  return (
+    (!language || item.category === language) &&
+    (item.title.toLowerCase().includes(query) ||
+      item.description.toLowerCase().includes(query))
+  )
+})
+
 
   cards.replaceChildren()
   count.textContent = String(results.length)
