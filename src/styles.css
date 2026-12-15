@@ -508,3 +508,22 @@ section {
     flex-basis: 100%;
   }
 }
+
+@media (width <= 480px) {
+  .form {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form__actions {
+    flex-direction: column-reverse;
+    gap: 12px;
+  }
+
+  .form__submit,
+  .form__save,
+  .form__clear {
+    width: 100%;
+    flex: none;
+  }
+}
