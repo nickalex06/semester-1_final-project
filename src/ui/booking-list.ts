@@ -1,4 +1,4 @@
-import type { Booking, ItemWithRemaining } from '../models/types'
+import type { Booking, BookingStatus, ItemWithRemaining } from '../models/types'
 import { loadHiddenBookings, saveHiddenBookings } from '../storage/hidden-bookings'
 
 const list = document.querySelector<HTMLUListElement>('#booking-list')!
@@ -17,6 +17,9 @@ try {
   historyStatus.textContent = 'Не удалось прочитать настройки списка. Показаны все заявки.'
 }
 
+function getStatusLabel(status: BookingStatus): string {
+  return status === 'active' ? 'Действует' : 'Отменена'
+}
 export function showBookings(
   bookings: Booking[],
   meetings: ItemWithRemaining[],
@@ -49,14 +52,13 @@ export function showBookings(
     row.querySelector('.request__comment')!.textContent = booking.comment
 
     const status = row.querySelector('.request__status')!
+    status.textContent = getStatusLabel(booking.status)
     const button = row.querySelector('button')!
     const hidden = booking.status === 'cancelled' && hiddenIds.has(booking.id)
     if (booking.status === 'active') {
-      status.textContent = 'Активна'
       button.setAttribute('aria-label', `Отменить заявку на встречу «${title}», ${booking.name}`)
       button.addEventListener('click', () => onCancel(booking.id))
     } else {
-      status.textContent = 'Отменена'
       status.classList.add('request__status--cancelled')
       if (!hidden) visibleCancelled.push(booking.id)
       button.className = 'request__remove'

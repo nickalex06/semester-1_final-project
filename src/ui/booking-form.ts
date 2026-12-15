@@ -9,6 +9,12 @@ const draftStatus = document.querySelector<HTMLElement>('#draft-status')!
 const save = document.querySelector<HTMLButtonElement>('#save-draft')!
 const clear = document.querySelector<HTMLButtonElement>('#clear-form')!
 export const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!
+const comment = form.querySelector<HTMLTextAreaElement>('[name="comment"]')!
+const commentCount = document.querySelector('#comment-count')!
+
+function updateCommentCount() {
+  commentCount.textContent = String(comment.value.length)
+}
 
 function clearValidation() {
   formStatus.textContent = ''
@@ -17,10 +23,10 @@ function clearValidation() {
   }
   form.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid')
 }
-
 export function onFormChange() {
   clearValidation()
   draftStatus.textContent = ''
+  updateCommentCount()
 }
 
 export function resetForm() {
@@ -98,6 +104,7 @@ export function initBookingForm(
   onSubmit: (input: BookingInput) => void,
 ) {
   restoreDraft()
+updateCommentCount()
   form.addEventListener('submit', (event) => checkForm(event, onSubmit))
   form.addEventListener('input', onFormChange)
 

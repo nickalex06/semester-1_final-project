@@ -45,7 +45,7 @@ export function isItemWithRemaining(item: unknown): item is ItemWithRemaining {
   )
 }
 
-export function validateBooking(input: unknown): ValidationResult {
+export function validateBooking(input: unknown, maxQuantity = 5): ValidationResult {
   if (!isObject(input) || Object.keys(input).some((key) => !bookingFields.includes(key))) {
     return { ok: false, message: 'Неверный формат заявки или лишние поля.' }
   }
@@ -70,8 +70,12 @@ export function validateBooking(input: unknown): ValidationResult {
     }
   }
 
-  if (!isValidQuantity(quantity)) {
-    return { ok: false, field: 'quantity', message: 'Укажите целое число мест от 1 до 5.' }
+  if (!isValidQuantity(quantity) || quantity > maxQuantity) {
+    return {
+      ok: false,
+      field: 'quantity',
+      message: `Укажите целое число мест от 1 до ${maxQuantity}.`,
+    }
   }
 
   if (typeof comment !== 'string' || comment.length > 200) {

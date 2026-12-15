@@ -43,8 +43,13 @@ function showMeetings() {
   if (!meetings) return
 
   const results = meetings.filter((item) => {
-    return (!language || item.category === language) && item.title.toLowerCase().includes(query)
-  })
+  return (
+    (!language || item.category === language) &&
+    (item.title.toLowerCase().includes(query) ||
+      item.description.toLowerCase().includes(query))
+  )
+})
+
 
   cards.replaceChildren()
   count.textContent = String(results.length)
@@ -134,8 +139,11 @@ async function loadData() {
     if (itemId.value) selectMeeting(itemId.value)
   } else {
     const reason =
-      catalog.reason instanceof Error ? catalog.reason.message : 'Не удалось загрузить встречи.'
-    status.textContent = meetings?.length ? reason + ' Показаны предыдущие данные.' : reason
+      catalog.reason instanceof Error
+        ? catalog.reason.message.replace(/\.$/, '')
+        : 'неизвестная ошибка'
+    status.textContent = `Не удалось загрузить каталог: ${reason}. Повторите попытку.`
+    if (meetings?.length) status.textContent += ' Показаны предыдущие данные.'
     refresh.textContent = 'Повторить'
   }
 
@@ -239,7 +247,7 @@ export function initCatalog() {
     rememberFilters()
     search.focus()
   })
-  cards.addEventListener('item-select', (event) => {
+  cards.addEventListener('defense-select', (event) => {
     if (event instanceof CustomEvent && typeof event.detail?.id === 'string') {
       selectMeeting(event.detail.id)
       booking.focus()
