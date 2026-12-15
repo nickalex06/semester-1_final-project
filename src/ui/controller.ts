@@ -139,8 +139,11 @@ async function loadData() {
     if (itemId.value) selectMeeting(itemId.value)
   } else {
     const reason =
-      catalog.reason instanceof Error ? catalog.reason.message : 'Не удалось загрузить встречи.'
-    status.textContent = meetings?.length ? reason + ' Показаны предыдущие данные.' : reason
+      catalog.reason instanceof Error
+        ? catalog.reason.message.replace(/\.$/, '')
+        : 'неизвестная ошибка'
+    status.textContent = `Не удалось загрузить каталог: ${reason}. Повторите попытку.`
+    if (meetings?.length) status.textContent += ' Показаны предыдущие данные.'
     refresh.textContent = 'Повторить'
   }
 

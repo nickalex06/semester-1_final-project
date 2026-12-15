@@ -46,7 +46,7 @@ async function readJson(request) {
 }
 
 function createBooking(response, body) {
-  const result = validateBooking(body)
+  const result = validateBooking(body, 3)
   if (!result.ok) {
     return sendError(response, 400, 'VALIDATION_ERROR', result.message)
   }
